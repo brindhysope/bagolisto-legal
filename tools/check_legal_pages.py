@@ -7,7 +7,18 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 EMAIL = "devbrindy@gmail.com"
 LOCALES = ("fr","en","de","es","it","pt-BR","pt-PT","ja","ko","nl","sv","da","nb","pl","cs","sk","sl","hr","hu","ro","bg","el","fi","et","lv","lt","ga","mt","is","uk","tr","ca","zh-Hans","zh-Hant","hi","en-GB","es-419")
-EXPECTED = {"privacy-policy": 12, "terms": 6}
+EXPECTED = {
+    "privacy-policy": {
+        "sections": 12,
+        "version": "1.1",
+        "date": "2026-07-30",
+    },
+    "terms": {
+        "sections": 6,
+        "version": "1.0",
+        "date": "2026-07-09",
+    },
+}
 
 
 def localized_path(document: str, locale: str) -> str:
@@ -19,7 +30,10 @@ def localized_path(document: str, locale: str) -> str:
 def main() -> None:
     errors = []
 
-    for document, count in EXPECTED.items():
+    for document, expected in EXPECTED.items():
+        count = expected["sections"]
+        expected_version = expected["version"]
+        expected_date = expected["date"]
         canonical = (ROOT / document / "index.html").read_text(encoding="utf-8")
         canonical_sections = re.findall(
             r'<section data-section="\d+">.*?<p>(.*?)</p></section>',
@@ -44,8 +58,8 @@ def main() -> None:
 
             checks = {
                 "locale": f'data-locale="{locale}"' in text,
-                "version": 'data-version="1.0"' in text,
-                "date": 'data-effective-date="2026-07-09"' in text,
+                "version": f'data-version="{expected_version}"' in text,
+                "date": f'data-effective-date="{expected_date}"' in text,
                 "sections": len(re.findall(r"<section data-section=", text)) == count,
                 "prévalence française": 'data-rule="french-prevails"' in text,
                 "HTML": text.startswith("<!doctype html>") and text.rstrip().endswith("</html>"),
