@@ -10,7 +10,7 @@ Portée : textes français uniquement. Les traductions existantes restent sur le
 
 ## Décisions appliquées
 
-- Identité publiée : **BRIN D’HYSOPE**, société par actions simplifiée à capital variable, 26 Rue du Barry, 46500 Gramat, RCS Cahors 891 032 229.
+- Identité publiée : **BRIN D'HYSOPE**, société par actions simplifiée à capital variable, 26 Rue du Barry, 46500 Gramat, RCS Cahors 891 032 229.
 - Contact données et support : **devbrindy@gmail.com**.
 - Politique de confidentialité française : version **2.0**, effet **2026-12-22**.
 - Conditions françaises : version **2.0**, effet **2026-12-22**.
