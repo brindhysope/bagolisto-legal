@@ -35,6 +35,10 @@ LOCALES = {
     "es-419": ("Español (Latinoamérica)", "es"),
 }
 
+# These locales have been manually reviewed on the issue-931 branch. Do not
+# overwrite them when resuming the automated generation of the remaining ones.
+COMPLETED_LOCALES = {"en", "en-GB", "de", "es", "es-419"}
+
 def localized_path(document: str, locale: str) -> str:
     if locale == "fr":
         return f"/bagolisto-legal/{document}/"
@@ -119,7 +123,7 @@ def translate_with_mymemory_batches(source: str, target: str) -> str:
         )
         # MyMemory truncates HTML batches beyond roughly 1.4 kB without
         # returning an error, so keep a conservative bound and verify markers.
-        if current and len(candidate) > 1400:
+        if current and len(candidate) > 800:
             batches.append(current)
             current = [text]
         else:
@@ -280,7 +284,7 @@ def main() -> None:
     for document in ("privacy-policy", "terms"):
         canonical = (ROOT / document / "index.html").read_text(encoding="utf-8")
         for locale, (_, target) in LOCALES.items():
-            if locale == "fr":
+            if locale == "fr" or locale in COMPLETED_LOCALES:
                 continue
             print(f"{document}: {locale}")
             output = ROOT / document / locale / "index.html"
