@@ -21,6 +21,7 @@ Portée : textes français uniquement. Les traductions existantes restent sur le
 - La suppression est décrite comme portant sur toutes les sauvegardes Bagolisto présentes dans l’espace concerné, conformément à `deleteRemoteBackup()`.
 - La restauration est décrite comme utilisant la dernière sauvegarde disponible.
 - Les rappels sont explicitement couverts, sans promettre leur délivrance : Android, permissions, alarmes exactes, batterie, constructeur, redémarrage, fuseau et changement d’heure peuvent affecter le résultat.
+- Les conditions présentent Bagolisto comme un simple pense-bête : aucune garantie de voyage, de réservation, de vérification, d’exhaustivité, d’exactitude, d’absence d’oubli, de délivrance d’un rappel, de conservation des données ou de disponibilité continue n’est promise. Les seules garanties conservées sont celles que la loi interdit d’exclure.
 
 ## Matrice clause / preuve / risque / action
 
