@@ -35,9 +35,6 @@ LOCALES = {
     "es-419": ("Español (Latinoamérica)", "es"),
 }
 
-# These locales have direct V2 translations on the issue-931 branch. Do not
-# overwrite them when resuming the automated generation of the remaining ones.
-COMPLETED_LOCALES = {"it", "pt-BR", "pt-PT", "en", "en-GB", "de", "es", "es-419"}
 
 def localized_path(document: str, locale: str) -> str:
     if locale == "fr":
@@ -284,10 +281,12 @@ def main() -> None:
     for document in ("privacy-policy", "terms"):
         canonical = (ROOT / document / "index.html").read_text(encoding="utf-8")
         for locale, (_, target) in LOCALES.items():
-            if locale == "fr" or locale in COMPLETED_LOCALES:
+            if locale == "fr":
                 continue
-            print(f"{document}: {locale}")
             output = ROOT / document / locale / "index.html"
+            if output.exists() and 'data-version="2.0"' in output.read_text(encoding="utf-8"):
+                continue  # Preserve direct translations, including regional variants.
+            print(f"{document}: {locale}")
             output.parent.mkdir(parents=True, exist_ok=True)
             cache_key = f"{document}:{locale}:{canonical_revision(canonical)}"
             output.write_text(

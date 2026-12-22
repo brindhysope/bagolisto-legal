@@ -26,6 +26,15 @@ def page_path(document: str, locale: str) -> Path:
     return ROOT / document / ("index.html" if locale == "fr" else f"{locale}/index.html")
 
 
+def outline(source: str):
+    return [
+        (number, len(re.findall(r"<p\b", body)))
+        for number, body in re.findall(
+            r'<section data-section="(\d+)">(.*?)</section>', source, re.S
+        )
+    ]
+
+
 def main() -> None:
     errors = []
     for document, expected in EXPECTED.items():
@@ -37,8 +46,24 @@ def main() -> None:
                 errors.append(f"{path.relative_to(ROOT)}: page absente")
                 continue
             text = path.read_text(encoding="utf-8")
+            other = "terms" if document == "privacy-policy" else "privacy-policy"
+            prefix = "/bagolisto-legal/"
+            suffix = "" if locale == "fr" else locale + "/"
+            links = re.findall(r'href="([^"]+)"', text.partition("<article")[2])
+            nav = re.findall(r'href="([^"]+)"', text.partition("<article")[0])
+            expected_nav = {
+                prefix + document + "/" + ("" if tag == "fr" else tag + "/")
+                for tag in LOCALES
+            }
+            target = prefix + other + "/" + suffix
             section_count = len(re.findall(r'<section data-section="\d+">', text))
             checks = {
+                "menu des langues": set(nav) == expected_nav and len(nav) == len(LOCALES),
+                "liens de l’article": sorted(links) == sorted(
+                    [target, target] if document == "terms" else [target, "https://www.cnil.fr/"]
+                ),
+                "paragraphes par section": outline(text) == outline(canonical),
+                "identité": all(s in text for s in ("891 032 229", "BRIN D'HYSOPE", "devbrindy@gmail.com")),
                 "locale HTML": f'<html lang="{locale}">' in text,
                 "locale document": f'data-locale="{locale}"' in text,
                 "version": f'data-version="{expected["version"]}"' in text,

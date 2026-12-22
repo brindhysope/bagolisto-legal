@@ -6,7 +6,6 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 EMAIL = "devbrindy@gmail.com"
-CONTACT_WORDS = ("contact", "kontakt", "contacto", "contatto", "contato", "contacte", "連絡", "연락", "联系", "聯絡", "संपर्क")
 LOCALES = ("fr","en","de","es","it","pt-BR","pt-PT","ja","ko","nl","sv","da","nb","pl","cs","sk","sl","hr","hu","ro","bg","el","fi","et","lv","lt","ga","mt","is","uk","tr","ca","zh-Hans","zh-Hant","hi","en-GB","es-419")
 CURRENT = {
     "privacy-policy": {"sections": 14, "version": "2.0", "date": "2026-12-22"},
@@ -90,8 +89,14 @@ def main() -> None:
             if document == "privacy-policy":
                 if '<p class="contact-email">' in text and EMAIL not in text:
                     errors.append(f"{path.relative_to(ROOT)}: ligne contact incohérente")
-            elif EMAIL in text and not any(word in lower for word in CONTACT_WORDS):
-                errors.append(f"{path.relative_to(ROOT)}: email sans contexte de contact")
+            elif 'data-version="2.0"' in text:
+                # Check the publisher and support sections in every language.
+                for number in (1, 9):
+                    section = re.search(
+                        rf'<section data-section="{number}">(.*?)</section>', text, re.S
+                    )
+                    if not section or EMAIL not in section.group(1):
+                        errors.append(f"{path.relative_to(ROOT)}: contact absent en section {number}")
 
             if locale != "fr":
                 localized_sections = re.findall(
