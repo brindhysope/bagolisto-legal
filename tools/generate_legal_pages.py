@@ -35,9 +35,9 @@ LOCALES = {
     "es-419": ("Español (Latinoamérica)", "es"),
 }
 
-# These locales have been manually reviewed on the issue-931 branch. Do not
+# These locales have direct V2 translations on the issue-931 branch. Do not
 # overwrite them when resuming the automated generation of the remaining ones.
-COMPLETED_LOCALES = {"en", "en-GB", "de", "es", "es-419"}
+COMPLETED_LOCALES = {"it", "pt-BR", "pt-PT", "en", "en-GB", "de", "es", "es-419"}
 
 def localized_path(document: str, locale: str) -> str:
     if locale == "fr":
