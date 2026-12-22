@@ -30,6 +30,12 @@ Le nouveau contrôle `tools/check_legal_localization.py` impose l’alignement d
 74 pages sur la V2. Le contrôle existant reste permissif pendant la transition
 afin de ne pas présenter l’état intermédiaire comme final.
 
+Le service de traduction initialement configuré dans le dépôt répond désormais
+HTTP 404. Un générateur de remplacement conserve les balises HTML et utilise
+des lots contrôlés ; son quota quotidien a été atteint pendant l’essai. Aucun
+contournement d’identité n’est utilisé et aucune page partiellement générée
+n’est conservée.
+
 ## Conditions de clôture
 
 L’issue ne sera considérée comme terminée qu’après :
