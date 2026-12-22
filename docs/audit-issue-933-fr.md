@@ -73,8 +73,8 @@ Portée : textes français uniquement. Les traductions existantes restent sur le
 
 1. Faire relire juridiquement les deux textes français, en particulier les garanties numériques, la rétractation, la médiation, les transferts et les offres Plus.
 2. Figer le SHA de cette version française après revue.
-3. Reprendre les 36 locales depuis cette base dans #931 ; ne pas considérer les traductions actuelles comme alignées avec la V2 française.
-4. Mettre à jour le contrôle de cohérence et vérifier chaque locale traduite.
+3. Le travail de traduction et de relecture comparative des 36 locales est terminé dans #931 ; les corrections relevées sont consignées dans `docs/audit-issue-931-localization.md`.
+4. Les contrôles `check_legal_pages.py` et `check_legal_localization.py` passent sur les 74 pages.
 5. Seulement après #931, traiter la publication/migration des liens dans #932.
 6. Avant toute publication, comparer l’APK/AAB V2, les réglages Firebase/Play Data Safety et les offres Google Play à ces textes.
 
@@ -83,5 +83,5 @@ Portée : textes français uniquement. Les traductions existantes restent sur le
 - Revue par un juriste qualifié.
 - Confirmation du médiateur de la consommation compétent et de ses coordonnées si la médiation est applicable.
 - Vérification de l’artefact V2 réellement distribué et des consoles Google.
-- Traduction et relecture des 36 locales dans #931.
+- Revue linguistique et juridique par des spécialistes locaux avant publication ; la relecture comparative ne constitue pas une certification.
 - Validation séparée de la publication et de la migration des liens dans #932.

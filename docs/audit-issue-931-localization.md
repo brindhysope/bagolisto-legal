@@ -1,53 +1,43 @@
 # Audit de localisation — issue 931
 
-## État constaté
+## État de la localisation
 
-Le dépôt contient 37 variantes de locale et 74 pages publiques : deux documents
-(confidentialité et conditions) pour chaque locale.
+Le dépôt contient 37 locales et 74 pages publiques : les conditions et la
+politique de confidentialité pour chaque locale. Les 36 locales non françaises
+sont alignées sur les textes français V2 : confidentialité en 14 sections,
+conditions en 12 sections, version 2.0, date d’effet 2026-12-22.
 
-La source française V2 est la référence actuelle :
+Une relecture croisée des traductions a conduit aux corrections suivantes :
 
-- confidentialité : 14 sections, version 2.0, effet le 2026-12-22 ;
-- conditions : 12 sections, version 2.0, effet le 2026-12-22.
+- distinction entre la révocation de l’accès Google Drive et la suppression des
+  sauvegardes, selon le flux `GoogleSignIn.disconnect()` de l’application ;
+- correction de « captures d’écran » en « écrans/vues » en danois et en islandais ;
+- correction du terme Android « widgets » en norvégien bokmål et en hongrois ;
+- précision du caractère français du Code de la consommation en roumain, hindi
+  et turc ;
+- clarification de plusieurs formulations sur la responsabilité, les garanties
+  légales, les notes de sauvegarde et l’usage de l’application ;
+- localisation des libellés accessibles et visibles du menu des langues.
 
-Les 72 pages non françaises existantes restent toutefois sur la génération
-précédente :
+Aucune mention de médiateur n’a été ajoutée aux pages publiques.
 
-- confidentialité : 12 sections, version 1.1, effet le 2026-07-30 ;
-- conditions : 6 sections, version 1.0, effet le 2026-07-09.
+## Génération et contrôles
 
-Elles ne peuvent donc pas être considérées comme une traduction exhaustive de
-la V2. La version française ne mentionne pas de médiateur dans son texte public,
-et cette absence doit être conservée dans les traductions.
+Le générateur emploie la version et la date de la source française dans les clés
+de cache. Les 72 traductions V2 sont enregistrées sous leur révision
+`2.0-2026-12-22`, afin qu’une régénération ne réutilise pas les anciennes pages.
+Le générateur conserve également les libellés localisés du menu des langues.
 
-## Modification préparatoire
+Contrôles exécutés après les corrections :
 
-Le générateur utilise désormais la version et la date de la source canonique
-dans sa clé de cache. Une modification de la source française ne peut plus
-réutiliser silencieusement une traduction issue d’une ancienne version.
+- `python3 tools/check_legal_pages.py` : OK ;
+- `python3 tools/check_legal_localization.py` : OK, 74 pages alignées ;
+- `git diff --check` : OK.
 
-Le nouveau contrôle `tools/check_legal_localization.py` impose l’alignement des
-74 pages sur la V2. Le contrôle existant reste permissif pendant la transition
-afin de ne pas présenter l’état intermédiaire comme final.
+## Portée et limites
 
-Le service de traduction initialement configuré dans le dépôt répond désormais
-HTTP 404. Un générateur de remplacement conserve les balises HTML et utilise
-des lots contrôlés ; son quota quotidien a été atteint pendant l’essai. Aucun
-contournement d’identité n’est utilisé et aucune page partiellement générée
-n’est conservée.
-
-## Conditions de clôture
-
-L’issue ne sera considérée comme terminée qu’après :
-
-1. régénération des 72 pages à partir des textes français V2 ;
-2. relecture linguistique par une personne maîtrisant chaque langue concernée,
-   en particulier pour les clauses de responsabilité, de confidentialité,
-   d’achats et de sauvegarde ;
-3. exécution réussie de `python3 tools/check_legal_pages.py` et
-   `python3 tools/check_legal_localization.py` ;
-4. revue finale avant toute publication.
-
-Cette note est un suivi technique et ne constitue pas une validation juridique.
-Une validation par un juriste reste nécessaire avant de présenter les textes
-comme définitifs dans les pays concernés.
+Cette relecture compare la fidélité des traductions à la source française et
+contrôle la structure des pages. Elle ne constitue ni une certification
+juridique dans chaque pays ni une validation par un traducteur assermenté ou un
+juriste local. Une revue juridique des textes français et des marchés visés
+reste nécessaire avant publication.

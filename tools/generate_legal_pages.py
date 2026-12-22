@@ -34,6 +34,19 @@ LOCALES = {
     "hi": ("हिन्दी", "hi"), "en-GB": ("English (UK)", "en"),
     "es-419": ("Español (Latinoamérica)", "es"),
 }
+LANGUAGE_LABELS = {
+    "fr": "Langues", "en": "Languages", "de": "Sprachen",
+    "es": "Idiomas", "it": "Lingue", "pt-BR": "Idiomas",
+    "pt-PT": "Idiomas", "ja": "言語", "ko": "언어", "nl": "Talen",
+    "sv": "Språk", "da": "Sprog", "nb": "Språk", "pl": "Języki",
+    "cs": "Jazyky", "sk": "Jazyky", "sl": "Jeziki", "hr": "Jezici",
+    "hu": "Nyelvek", "ro": "Limbi", "bg": "Езици", "el": "Γλώσσες",
+    "fi": "Kielet", "et": "Keeled", "lv": "Valodas", "lt": "Kalbos",
+    "ga": "Teangacha", "mt": "Lingwi", "is": "Tungumál", "uk": "Мови",
+    "tr": "Diller", "ca": "Llengües", "zh-Hans": "语言",
+    "zh-Hant": "語言", "hi": "भाषाएँ", "en-GB": "Languages",
+    "es-419": "Idiomas",
+}
 
 
 def localized_path(document: str, locale: str) -> str:
@@ -84,16 +97,31 @@ def canonical_revision(source: str) -> str:
     return f"{match.group(1)}-{match.group(2)}"
 
 
+def localize_language_menu(source: str, locale: str) -> str:
+    label = html.escape(LANGUAGE_LABELS[locale], quote=True)
+    source, count = re.subn(
+        r'(<nav aria-label=")[^"]*("><details><summary>)[^<]*(</summary>)',
+        lambda match: match.group(1) + label + match.group(2) + label + match.group(3),
+        source,
+        count=1,
+    )
+    if count != 1:
+        raise RuntimeError(f"language menu not found for {locale}")
+    return source
+
+
 def translate_document(source: str, target: str, cache: dict, key: str) -> str:
-    if key not in cache or target in {"hr", "mt", "is"}:
+    if key not in cache:
         cache[key] = translate_with_mymemory_batches(source, target)
         CACHE.write_text(
             json.dumps(cache, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
     result = cache[key]
-    result = re.sub(r'<html lang="[^"]+">', f'<html lang="{key.split(":")[1]}">', result, count=1)
-    result = re.sub(r'data-locale="[^"]+"', f'data-locale="{key.split(":")[1]}"', result, count=1)
+    locale = key.split(":")[1]
+    result = re.sub(r'<html lang="[^"]+">', f'<html lang="{locale}">', result, count=1)
+    result = re.sub(r'data-locale="[^"]+"', f'data-locale="{locale}"', result, count=1)
+    result = localize_language_menu(result, locale)
     return result.rstrip() + "\n"
 
 

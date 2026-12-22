@@ -46,6 +46,10 @@ def main() -> None:
                 errors.append(f"{path.relative_to(ROOT)}: page absente")
                 continue
             text = path.read_text(encoding="utf-8")
+            language_menu = re.search(
+                r'<nav aria-label="([^"]+)"><details><summary>([^<]+)</summary><div class="language-links">',
+                text,
+            )
             other = "terms" if document == "privacy-policy" else "privacy-policy"
             prefix = "/bagolisto-legal/"
             suffix = "" if locale == "fr" else locale + "/"
@@ -59,6 +63,11 @@ def main() -> None:
             section_count = len(re.findall(r'<section data-section="\d+">', text))
             checks = {
                 "menu des langues": set(nav) == expected_nav and len(nav) == len(LOCALES),
+                "menu des langues localisé": bool(
+                    language_menu
+                    and language_menu.group(1) == language_menu.group(2)
+                    and language_menu.group(2) != "Langues / Languages"
+                ),
                 "liens de l’article": sorted(links) == sorted(
                     [target, target] if document == "terms" else [target, "https://www.cnil.fr/"]
                 ),

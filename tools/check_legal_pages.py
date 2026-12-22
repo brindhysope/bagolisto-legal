@@ -45,6 +45,10 @@ def main() -> None:
             lower = text.lower()
             title_match = re.search(r"<title>(.*?)</title>", text, re.DOTALL)
             h1_match = re.search(r"<h1>(.*?)</h1>", text, re.DOTALL)
+            menu_match = re.search(
+                r'<nav aria-label="([^"]+)"><details><summary>([^<]+)</summary><div class="language-links">',
+                text,
+            )
             title_text = title_match.group(1).strip() if title_match else ""
             h1_text = h1_match.group(1).strip() if h1_match else ""
 
@@ -69,7 +73,11 @@ def main() -> None:
                 "version/date/sections": version_date_section_ok,
                 "prévalence française": 'data-rule="french-prevails"' in text,
                 "HTML": text.startswith("<!doctype html>") and text.rstrip().endswith("</html>"),
-                "navigation mobile langues": '<details><summary>Langues / Languages</summary><div class="language-links">' in text,
+                "navigation mobile langues": bool(
+                    menu_match
+                    and menu_match.group(1) == menu_match.group(2)
+                    and menu_match.group(2) != "Langues / Languages"
+                ),
                 "lien interne localisé": f'href="{localized_path(other_document, locale)}"' in text,
                 "title identique h1": title_text == h1_text and bool(title_text),
                 "titre politique localisé": document != "privacy-policy"
