@@ -71,6 +71,18 @@ def localize_internal_links(source: str, document: str, locale: str) -> str:
 
     return source
 
+
+def canonical_revision(source: str) -> str:
+    """Return a revision marker so translations cannot silently use stale cache entries."""
+    match = re.search(
+        r'<article\b[^>]*data-version="([^"]+)"[^>]*data-effective-date="([^"]+)"',
+        source,
+    )
+    if not match:
+        raise RuntimeError("canonical article revision not found")
+    return f"{match.group(1)}-{match.group(2)}"
+
+
 def translate_document(source: str, target: str, cache: dict, key: str) -> str:
     if key not in cache or target in {"hr", "mt", "is"}:
         if target in {"hr", "mt", "is"}:
@@ -195,9 +207,10 @@ def main() -> None:
             print(f"{document}: {locale}")
             output = ROOT / document / locale / "index.html"
             output.parent.mkdir(parents=True, exist_ok=True)
+            cache_key = f"{document}:{locale}:{canonical_revision(canonical)}"
             output.write_text(
                 translate_document(
-                    canonical, target, cache, f"{document}:{locale}"
+                    canonical, target, cache, cache_key
                 ),
                 encoding="utf-8",
                 newline="\n",
