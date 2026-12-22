@@ -1,9 +1,9 @@
 # Audit juridique et technique — issue 933
 
-Date de l’audit : 2026-12-22  
-Dépôt : `brindhysope/bagolisto-legal`  
-Branche de travail : `issue-933-legal-fr-v2`  
-Base de travail : `de15583006095f906f5a48bdd6a6759300261f2a`  
+Date de l’audit : 2026-12-22
+Dépôt : `brindhysope/bagolisto-legal`
+Branche de travail : `issue-933-legal-fr-v2`
+Base de travail : `de15583006095f906f5a48bdd6a6759300261f2a`
 Portée : textes français uniquement. Les traductions existantes restent sur leur version précédente et doivent être revues dans #931.
 
 > Ce document est une synthèse de travail et ne constitue pas une consultation juridique. Une revue par un juriste qualifié reste nécessaire avant publication, notamment pour les offres commerciales, le médiateur de la consommation et les marchés hors de France.
