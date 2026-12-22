@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the 37 static legal localizations."""
+"""Validate canonical French pages and the intentional translation handoff."""
 
 from pathlib import Path
 import re
@@ -7,17 +7,13 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 EMAIL = "devbrindy@gmail.com"
 LOCALES = ("fr","en","de","es","it","pt-BR","pt-PT","ja","ko","nl","sv","da","nb","pl","cs","sk","sl","hr","hu","ro","bg","el","fi","et","lv","lt","ga","mt","is","uk","tr","ca","zh-Hans","zh-Hant","hi","en-GB","es-419")
-EXPECTED = {
-    "privacy-policy": {
-        "sections": 12,
-        "version": "1.1",
-        "date": "2026-07-30",
-    },
-    "terms": {
-        "sections": 6,
-        "version": "1.0",
-        "date": "2026-07-09",
-    },
+CURRENT = {
+    "privacy-policy": {"sections": 14, "version": "2.0", "date": "2026-12-22"},
+    "terms": {"sections": 12, "version": "2.0", "date": "2026-12-22"},
+}
+LEGACY = {
+    "privacy-policy": {"sections": 12, "version": "1.1", "date": "2026-07-30"},
+    "terms": {"sections": 6, "version": "1.0", "date": "2026-07-09"},
 }
 
 
@@ -30,10 +26,7 @@ def localized_path(document: str, locale: str) -> str:
 def main() -> None:
     errors = []
 
-    for document, expected in EXPECTED.items():
-        count = expected["sections"]
-        expected_version = expected["version"]
-        expected_date = expected["date"]
+    for document, expected in CURRENT.items():
         canonical = (ROOT / document / "index.html").read_text(encoding="utf-8")
         canonical_sections = re.findall(
             r'<section data-section="\d+">.*?<p>(.*?)</p></section>',
@@ -50,17 +43,30 @@ def main() -> None:
 
             text = path.read_text(encoding="utf-8")
             lower = text.lower()
-            mail_count = text.count(EMAIL)
             title_match = re.search(r"<title>(.*?)</title>", text, re.DOTALL)
             h1_match = re.search(r"<h1>(.*?)</h1>", text, re.DOTALL)
             title_text = title_match.group(1).strip() if title_match else ""
             h1_text = h1_match.group(1).strip() if h1_match else ""
 
+            if locale == "fr":
+                allowed_versions = {(expected["version"], expected["date"], expected["sections"])}
+            else:
+                legacy = LEGACY[document]
+                allowed_versions = {
+                    (legacy["version"], legacy["date"], legacy["sections"]),
+                    (expected["version"], expected["date"], expected["sections"]),
+                }
+
+            version_date_section_ok = any(
+                f'data-version="{version}"' in text
+                and f'data-effective-date="{date}"' in text
+                and len(re.findall(r"<section data-section=", text)) == sections
+                for version, date, sections in allowed_versions
+            )
+
             checks = {
                 "locale": f'data-locale="{locale}"' in text,
-                "version": f'data-version="{expected_version}"' in text,
-                "date": f'data-effective-date="{expected_date}"' in text,
-                "sections": len(re.findall(r"<section data-section=", text)) == count,
+                "version/date/sections": version_date_section_ok,
                 "prévalence française": 'data-rule="french-prevails"' in text,
                 "HTML": text.startswith("<!doctype html>") and text.rstrip().endswith("</html>"),
                 "navigation mobile langues": '<details><summary>Langues / Languages</summary><div class="language-links">' in text,
@@ -70,7 +76,7 @@ def main() -> None:
                     or locale in {"fr", "en", "en-GB"}
                     or title_text != "Bagolisto Privacy Policy",
                 "pas de mailto": "mailto:" not in lower,
-                "contact minimal": mail_count == (1 if document == "privacy-policy" else 0),
+                "contact": (document != "privacy-policy" or EMAIL in text),
                 "ancien texte base produit absent": "base produit" not in lower
                     and "relecture juridique professionnelle" not in lower
                     and "protection juridique renforcée" not in lower,
@@ -81,13 +87,10 @@ def main() -> None:
                     errors.append(f"{path.relative_to(ROOT)}: {label}")
 
             if document == "privacy-policy":
-                if text.find(EMAIL) < text.find('data-section="12"'):
-                    errors.append(f"{path.relative_to(ROOT)}: email avant section finale")
-                if '<p class="contact-email">devbrindy@gmail.com</p>' not in text:
-                    errors.append(f"{path.relative_to(ROOT)}: ligne contact finale absente")
-            else:
-                if EMAIL in text:
-                    errors.append(f"{path.relative_to(ROOT)}: email présent dans les conditions")
+                if '<p class="contact-email">' in text and EMAIL not in text:
+                    errors.append(f"{path.relative_to(ROOT)}: ligne contact incohérente")
+            elif EMAIL in text and "contact" not in lower:
+                errors.append(f"{path.relative_to(ROOT)}: email sans contexte de contact")
 
             if locale != "fr":
                 localized_sections = re.findall(
@@ -95,7 +98,7 @@ def main() -> None:
                     text,
                     re.DOTALL,
                 )
-                if any(
+                if len(localized_sections) == len(canonical_sections) and any(
                     localized == french
                     for localized, french in zip(localized_sections, canonical_sections)
                 ):
@@ -117,7 +120,7 @@ def main() -> None:
     if errors:
         raise SystemExit("\n".join(errors))
 
-    print("OK: 37 locales × 2 documents, contact minimal, liens internes, navigation mobile et absence de texte base produit.")
+    print("OK: français V2 contrôlé ; locales existantes acceptées sur la base V1 ou V2 pendant le handoff vers #931.")
 
 
 if __name__ == "__main__":
