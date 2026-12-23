@@ -32,6 +32,8 @@ Le générateur emploie la version et la date de la source française dans les c
 de cache. Les 72 traductions V2 sont enregistrées sous leur révision
 `2.0-2026-12-22`, afin qu’une régénération ne réutilise pas les anciennes pages.
 Le générateur conserve également les libellés localisés du menu des langues.
+`python3 tools/generate_legal_pages.py` a été exécuté ; les pages V2 existantes
+ont été conservées par le contrôle de version du générateur.
 
 Contrôles exécutés après les corrections :
 

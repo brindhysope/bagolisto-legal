@@ -8,9 +8,14 @@ conditions d’utilisation (12 sections) et la politique de confidentialité
 métadonnées des 74 pages.
 
 La référence est la version française V2 en vigueur au 22 décembre 2026 et les
-traductions présentes dans les pages rendues par le dépôt. Les extraits
-« avant correction » comparent l’état précédant la dernière passe de correction
-au texte retenu dans la V2 courante.
+traductions présentes dans les pages rendues par le dépôt. Les colonnes de texte
+avant/après reprennent intégralement chaque élément corrigé et comparent l’état
+de référence à la V2 courante.
+
+Fichiers français de référence dans le commit `8376518beccedb817791dc7a51052f57af032084` :
+
+- Confidentialité : `privacy-policy/index.html`, blob `a1bc4429ab3952fee7e8cfec7d8dd0c57427570f`.
+- Conditions : `terms/index.html`, blob `d330244912fd18bd2067893921b5e977ef1df3e8`.
 
 ## Résultat
 
